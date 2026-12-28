@@ -1,0 +1,25 @@
+[Unit]
+Description=WiFiGuard Local Agent
+Documentation=https://github.com/your-org/wifiguard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust WorkingDirectory and the node path to match your install (e.g. /opt/wifiguard).
+WorkingDirectory=/opt/wifiguard
+ExecStart=/usr/bin/env node /opt/wifiguard/server.js
+Environment=NODE_ENV=production
+Environment=PORT=8787
+Environment=HOST=0.0.0.0
+Environment=WIFIGUARD_FIREWALL_MODE=auto
+# MAC filtering via iptables/nftables needs CAP_NET_ADMIN (and CAP_NET_RAW for
+# ping-based TTL sampling). Remove these two lines if you run demo/simulated
+# mode only or run the agent as a dedicated non-root user.
+User=root
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

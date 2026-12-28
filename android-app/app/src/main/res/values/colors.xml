@@ -1,0 +1,7 @@
+<resources>
+    <color name="wg_bg">#070B12</color>
+    <color name="wg_bg_light">#F4F7FB</color>
+    <color name="wg_primary">#34D399</color>
+    <color name="wg_primary_dark">#059669</color>
+    <color name="ic_launcher_background">#0A1626</color>
+</resources>

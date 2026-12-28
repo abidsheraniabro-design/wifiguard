@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Runtime state (owner allow/block policy, agent state). Never commit.
+data/
+*.tmp
+*.log
+
+# Local environment / editor files
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+
+# Android / Gradle
+android-app/.gradle/
+android-app/local.properties
+android-app/**/build/
+android-app/.idea/
+android-app/*.iml
+android-app/app/*.iml
+*.keystore
+*.jks

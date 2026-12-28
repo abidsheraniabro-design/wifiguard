@@ -1,0 +1,1 @@
+-keepclassmembers class com.wifiguard.app.WifiGuardBridge { public *; }

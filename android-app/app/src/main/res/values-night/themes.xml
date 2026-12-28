@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.WiFiGuard" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/wg_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="Theme.WiFiGuard.Splash" parent="Theme.WiFiGuard">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+</resources>
