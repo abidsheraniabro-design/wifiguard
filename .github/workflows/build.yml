@@ -56,15 +56,18 @@ jobs:
           cp -R frontend/* android-app/app/src/main/assets/www/
 
       - name: Decode release keystore (optional)
-        if: ${{ secrets.WIFIGUARD_KEYSTORE_BASE64 != '' }}
         env:
           WIFIGUARD_KEYSTORE_BASE64: ${{ secrets.WIFIGUARD_KEYSTORE_BASE64 }}
         run: |
-          echo "$WIFIGUARD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wifiguard-release.keystore"
+          if [ -n "$WIFIGUARD_KEYSTORE_BASE64" ]; then
+            echo "$WIFIGUARD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wifiguard-release.keystore"
+            echo "WIFIGUARD_KEYSTORE_PATH=$RUNNER_TEMP/wifiguard-release.keystore" >> "$GITHUB_ENV"
+          else
+            echo "No release keystore secret; building with debug signing."
+          fi
 
       - name: Build release APK
         env:
-          WIFIGUARD_KEYSTORE_PATH: ${{ secrets.WIFIGUARD_KEYSTORE_BASE64 != '' && format('{0}/wifiguard-release.keystore', runner.temp) || '' }}
           WIFIGUARD_KEYSTORE_PASSWORD: ${{ secrets.WIFIGUARD_KEYSTORE_PASSWORD }}
           WIFIGUARD_KEY_ALIAS: ${{ secrets.WIFIGUARD_KEY_ALIAS }}
           WIFIGUARD_KEY_PASSWORD: ${{ secrets.WIFIGUARD_KEY_PASSWORD }}
