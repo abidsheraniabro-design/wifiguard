@@ -1,11 +1,11 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.d3crown.wifiguard.databinding.ActivityMainBinding
+import com.abidsherani.wifiguard.databinding.ActivityMainBinding
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {

@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.content.Context
 import android.net.ConnectivityManager

@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.Manifest
 import android.content.Intent
@@ -10,8 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.d3crown.wifiguard.databinding.ActivityDashboardBinding
-import com.d3crown.wifiguard.databinding.BottomSheetDeviceActionsBinding
+import com.abidsherani.wifiguard.databinding.ActivityDashboardBinding
+import com.abidsherani.wifiguard.databinding.BottomSheetDeviceActionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch

@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers

@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.app.Service
 import android.content.Context
@@ -167,7 +167,7 @@ class DeviceMonitorService : Service() {
 
     companion object {
         private const val TAG = "DeviceMonitorService"
-        const val ACTION_STOP = "com.d3crown.wifiguard.action.STOP_MONITOR"
+        const val ACTION_STOP = "com.abidsherani.wifiguard.action.STOP_MONITOR"
 
         fun start(context: Context) {
             val intent = Intent(context, DeviceMonitorService::class.java)
