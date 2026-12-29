@@ -50,7 +50,7 @@ object NotificationHelper {
 
     fun buildMonitorNotification(context: Context, text: String): Notification {
         ensureChannels(context)
-        val intent = Intent(context, DashboardActivity::class.java).apply {
+        val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pending = PendingIntent.getActivity(
@@ -71,7 +71,7 @@ object NotificationHelper {
 
     fun showNewDeviceAlert(context: Context, device: DeviceInfo) {
         ensureChannels(context)
-        val intent = Intent(context, DashboardActivity::class.java).apply {
+        val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pending = PendingIntent.getActivity(
