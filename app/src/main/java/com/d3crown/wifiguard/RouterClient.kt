@@ -162,7 +162,8 @@ class RouterClient(rawHost: String) {
             var hasUser = false
             var hasPass = false
             for (el in form.select("input")) {
-                val name = el.attr("name").ifBlank { continue }
+                val name = el.attr("name")
+                if (name.isBlank()) continue
                 val type = el.attr("type").lowercase()
                 val value = el.attr("value")
                 when {
