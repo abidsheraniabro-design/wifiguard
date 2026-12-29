@@ -1,0 +1,41 @@
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+
+    <!-- Blue theme -->
+    <color name="blue_primary">#1565C0</color>
+    <color name="blue_primary_dark">#0D47A1</color>
+    <color name="blue_accent">#42A5F5</color>
+    <color name="blue_bg">#F3F8FF</color>
+    <color name="blue_surface">#FFFFFF</color>
+    <color name="blue_on_primary">#FFFFFF</color>
+
+    <!-- Green theme -->
+    <color name="green_primary">#2E7D32</color>
+    <color name="green_primary_dark">#1B5E20</color>
+    <color name="green_accent">#66BB6A</color>
+    <color name="green_bg">#F2FAF2</color>
+    <color name="green_surface">#FFFFFF</color>
+    <color name="green_on_primary">#FFFFFF</color>
+
+    <!-- Red theme -->
+    <color name="red_primary">#C62828</color>
+    <color name="red_primary_dark">#8E0000</color>
+    <color name="red_accent">#EF5350</color>
+    <color name="red_bg">#FFF6F6</color>
+    <color name="red_surface">#FFFFFF</color>
+    <color name="red_on_primary">#FFFFFF</color>
+
+    <!-- Dark Gold theme -->
+    <color name="dark_primary">#D4AF37</color>
+    <color name="dark_primary_dark">#A8891F</color>
+    <color name="dark_accent">#FFD54F</color>
+    <color name="dark_bg">#121212</color>
+    <color name="dark_surface">#1E1E1E</color>
+    <color name="dark_on_primary">#1A1A1A</color>
+    <color name="dark_text">#F5F0E1</color>
+
+    <color name="pill_online">#2E7D32</color>
+    <color name="pill_offline">#9E9E9E</color>
+    <color name="danger">#D32F2F</color>
+</resources>

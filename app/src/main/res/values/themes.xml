@@ -1,0 +1,56 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.WifiGuard.Blue" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorOnPrimary">@color/blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/blue_accent</item>
+        <item name="colorSecondary">@color/blue_accent</item>
+        <item name="android:statusBarColor">@color/blue_primary_dark</item>
+        <item name="android:navigationBarColor">@color/blue_primary_dark</item>
+        <item name="android:windowBackground">@color/blue_bg</item>
+        <item name="colorSurface">@color/blue_surface</item>
+        <item name="android:textColorPrimary">#1A1A1A</item>
+    </style>
+
+    <style name="Theme.WifiGuard.Green" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/green_primary</item>
+        <item name="colorOnPrimary">@color/green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/green_accent</item>
+        <item name="colorSecondary">@color/green_accent</item>
+        <item name="android:statusBarColor">@color/green_primary_dark</item>
+        <item name="android:navigationBarColor">@color/green_primary_dark</item>
+        <item name="android:windowBackground">@color/green_bg</item>
+        <item name="colorSurface">@color/green_surface</item>
+        <item name="android:textColorPrimary">#1A1A1A</item>
+    </style>
+
+    <style name="Theme.WifiGuard.Red" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/red_primary</item>
+        <item name="colorOnPrimary">@color/red_on_primary</item>
+        <item name="colorPrimaryContainer">@color/red_accent</item>
+        <item name="colorSecondary">@color/red_accent</item>
+        <item name="android:statusBarColor">@color/red_primary_dark</item>
+        <item name="android:navigationBarColor">@color/red_primary_dark</item>
+        <item name="android:windowBackground">@color/red_bg</item>
+        <item name="colorSurface">@color/red_surface</item>
+        <item name="android:textColorPrimary">#1A1A1A</item>
+    </style>
+
+    <style name="Theme.WifiGuard.DarkGold" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/dark_primary</item>
+        <item name="colorOnPrimary">@color/dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/dark_accent</item>
+        <item name="colorSecondary">@color/dark_accent</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowBackground">@color/dark_bg</item>
+        <item name="colorSurface">@color/dark_surface</item>
+        <item name="android:textColorPrimary">@color/dark_text</item>
+        <item name="android:textColorSecondary">#D7CCB0</item>
+        <item name="colorOnSurface">@color/dark_text</item>
+    </style>
+
+    <style name="Theme.WifiGuard.BottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
+        <item name="android:windowIsFloating">false</item>
+    </style>
+</resources>
