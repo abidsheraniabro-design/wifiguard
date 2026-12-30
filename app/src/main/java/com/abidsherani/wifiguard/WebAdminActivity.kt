@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
@@ -14,7 +14,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.d3crown.wifiguard.databinding.ActivityWebAdminBinding
+import com.abidsherani.wifiguard.databinding.ActivityWebAdminBinding
 
 class WebAdminActivity : AppCompatActivity() {
 

@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WiFi Guard</string>
-    <string name="developer_credit">Offline LAN Guardian • By Abid Sherani</string>
+    <string name="developer_credit">Developer: Abid Sherani</string>
     <string name="default_modem_ip">192.168.1.1</string>
     <string name="label_modem_ip">Modem IP / Host</string>
     <string name="label_username">Username</string>
     <string name="label_password">Password</string>
     <string name="remember_credentials">Remember credentials for next time</string>
-    <string name="btn_login">Connect &amp; Scan</string>
+    <string name="btn_login">Connect &amp; Scan Devices</string>
     <string name="btn_web_admin">Open Web Admin</string>
-    <string name="btn_dashboard_offline">Quick Local Scan (Offline)</string>
+    <string name="btn_dashboard_offline">Quick Local Scan</string>
+    <string name="status_ready">Ready • Offline LAN Guard</string>
     <string name="theme_blue">Blue</string>
     <string name="theme_green">Green</string>
     <string name="theme_red">Red</string>

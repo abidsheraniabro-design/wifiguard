@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.app.AppOpsManager
 import android.app.usage.NetworkStats

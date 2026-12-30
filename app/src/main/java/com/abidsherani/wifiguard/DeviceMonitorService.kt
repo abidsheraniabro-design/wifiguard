@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.app.Service
 import android.content.Context
@@ -111,8 +111,8 @@ class DeviceMonitorService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
-        const val ACTION_START = "com.d3crown.wifiguard.ACTION_START_MONITOR"
-        const val ACTION_STOP = "com.d3crown.wifiguard.ACTION_STOP_MONITOR"
+        const val ACTION_START = "com.abidsherani.wifiguard.ACTION_START_MONITOR"
+        const val ACTION_STOP = "com.abidsherani.wifiguard.ACTION_STOP_MONITOR"
         private const val SCAN_INTERVAL_MS = 30_000L
 
         fun start(context: Context) {

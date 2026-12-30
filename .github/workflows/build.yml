@@ -50,14 +50,14 @@ jobs:
           else
             gh release create v1.0.0 app/build/outputs/apk/debug/app-debug.apk \
               --title "WiFi Guard v1.0.0" \
-              --notes "Offline-first native Kotlin Android app (com.d3crown.wifiguard). Direct APK download." \
+              --notes "Offline-first native Kotlin Android app (com.abidsherani.wifiguard). Direct APK download." \
               --latest
           fi
 
       - name: Print APK summary
         run: |
           echo "### WiFi Guard Debug APK Ready" >> $GITHUB_STEP_SUMMARY
-          echo "- Package: \`com.d3crown.wifiguard\`" >> $GITHUB_STEP_SUMMARY
+          echo "- Package: \`com.abidsherani.wifiguard\`" >> $GITHUB_STEP_SUMMARY
           echo "- APK Path: \`app/build/outputs/apk/debug/app-debug.apk\`" >> $GITHUB_STEP_SUMMARY
           echo "- Size: $(du -h app/build/outputs/apk/debug/app-debug.apk | cut -f1)" >> $GITHUB_STEP_SUMMARY
           echo "- Direct Release APK: https://github.com/${{ github.repository }}/releases/download/v1.0.0/app-debug.apk" >> $GITHUB_STEP_SUMMARY

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.d3crown.wifiguard"
+    namespace = "com.abidsherani.wifiguard"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.d3crown.wifiguard"
+        applicationId = "com.abidsherani.wifiguard"
         minSdk = 24
         targetSdk = 34
         versionCode = 1

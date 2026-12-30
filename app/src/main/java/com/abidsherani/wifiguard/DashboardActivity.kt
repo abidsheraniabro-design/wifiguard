@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,8 +8,8 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.d3crown.wifiguard.databinding.ActivityDashboardBinding
-import com.d3crown.wifiguard.databinding.DialogDeviceActionsBinding
+import com.abidsherani.wifiguard.databinding.ActivityDashboardBinding
+import com.abidsherani.wifiguard.databinding.DialogDeviceActionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
@@ -35,6 +35,8 @@ class DashboardActivity : AppCompatActivity() {
             topHeader = binding.headerContainer
         )
 
+        val initialTheme = ThemeManager.getCurrentTheme(this)
+        ThemeManager.applyPaletteToDashboard(this, binding, initialTheme)
         ThemeManager.bindThemeChips(
             activity = this,
             chipGroup = binding.chipGroupThemeDash,
@@ -42,9 +44,11 @@ class DashboardActivity : AppCompatActivity() {
             greenChipId = R.id.chipDashGreen,
             redChipId = R.id.chipDashRed,
             darkChipId = R.id.chipDashDark
-        )
+        ) { selectedTheme ->
+            ThemeManager.applyPaletteToDashboard(this, binding, selectedTheme)
+        }
 
-        binding.tvHeaderSubtitle.text = "Modem: ${prefs.modemIp} • Offline Guard"
+        binding.tvHeaderSubtitle.text = "Modem: ${prefs.modemIp} • Developer: Abid Sherani"
         binding.etBundleName.setText(prefs.bundleName)
         showQuickNote(prefs.quickNote)
 
@@ -163,12 +167,14 @@ class DashboardActivity : AppCompatActivity() {
         binding.tvDeviceSummary.text = "${devices.size} device(s) • $onlineCount online • Tap pill for actions"
 
         val inflater = LayoutInflater.from(this)
+        val activeTheme = ThemeManager.getCurrentTheme(this)
         for (device in devices) {
             val chip = inflater.inflate(R.layout.item_device_chip, group, false) as Chip
             val blockedTag = prefs.getBlockLabel(device.mac)?.let { " [Blocked]" }.orEmpty()
             val dot = if (device.isOnline) "🟢" else "⚪"
             val label = device.displayLabel()
             chip.text = "$dot $label (${device.ip})$blockedTag"
+            ThemeManager.styleDeviceChip(chip, activeTheme)
             chip.setOnClickListener { showDeviceActionSheet(device) }
             group.addView(chip)
         }
@@ -225,7 +231,7 @@ class DashboardActivity : AppCompatActivity() {
         val ipRegex = Regex("""^(https?://)?(\d{1,3}\.){3}\d{1,3}(:\d+)?$""")
         if (ipRegex.matches(input)) {
             prefs.modemIp = input
-            binding.tvHeaderSubtitle.text = "Modem: $input • Offline Guard"
+            binding.tvHeaderSubtitle.text = "Modem: $input • Developer: Abid Sherani"
             Toast.makeText(this, "Modem IP set to $input — rescanning", Toast.LENGTH_SHORT).show()
             scanAndDisplayDevices()
         } else {

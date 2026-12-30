@@ -2,7 +2,7 @@
 
 Native offline-first Android LAN & router guard app built in Kotlin by **Abid Sherani**.
 
-- **Package:** `com.d3crown.wifiguard`
+- **Package:** `com.abidsherani.wifiguard`
 - **Min SDK:** 24 | **Target / Compile SDK:** 34
 - **Offline First:** No Firebase, no license key, no trial timer, no remote login server, no ads/analytics.
 

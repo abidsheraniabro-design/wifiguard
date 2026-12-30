@@ -1,4 +1,4 @@
-package com.d3crown.wifiguard
+package com.abidsherani.wifiguard
 
 import android.Manifest
 import android.content.Intent
@@ -12,7 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.d3crown.wifiguard.databinding.ActivityMainBinding
+import com.abidsherani.wifiguard.databinding.ActivityMainBinding
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -39,6 +39,8 @@ class MainActivity : AppCompatActivity() {
             topHeader = binding.themeScroll
         )
 
+        val initialTheme = ThemeManager.getCurrentTheme(this)
+        ThemeManager.applyPaletteToMain(this, binding, initialTheme)
         ThemeManager.bindThemeChips(
             activity = this,
             chipGroup = binding.chipGroupTheme,
@@ -46,7 +48,9 @@ class MainActivity : AppCompatActivity() {
             greenChipId = R.id.chipThemeGreen,
             redChipId = R.id.chipThemeRed,
             darkChipId = R.id.chipThemeDark
-        )
+        ) { selectedTheme ->
+            ThemeManager.applyPaletteToMain(this, binding, selectedTheme)
+        }
 
         loadSavedFields()
         setupListeners()

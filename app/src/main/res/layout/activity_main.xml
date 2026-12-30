@@ -66,7 +66,7 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:paddingHorizontal="16dp"
-        android:paddingBottom="12dp"
+        android:paddingBottom="10dp"
         app:layout_constraintBottom_toTopOf="@id/bottomPillContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -78,42 +78,62 @@
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingTop="8dp"
-            android:paddingBottom="16dp">
+            android:paddingBottom="14dp">
 
-            <ImageView
-                android:id="@+id/imgLogo"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_wifi_guard" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/app_name"
-                android:textColor="?attr/wgTextPrimary"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/developer_credit"
-                android:textColor="?attr/wgTextSecondary"
-                android:textSize="12sp" />
-
-            <!-- Login Card -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- Header: Icon + App Name + Developer -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="4dp"
+                android:paddingBottom="4dp">
+
+                <ImageView
+                    android:id="@+id/imgLogo"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_wifi_guard" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvAppTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name"
+                        android:textColor="?attr/wgTextPrimary"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvDeveloperCredit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/developer_credit"
+                        android:textColor="?attr/wgTextSecondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Credentials Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCredentials"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 app:cardBackgroundColor="?attr/wgSurface"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
+                app:cardElevation="3dp"
                 app:strokeColor="?attr/wgStroke"
-                app:strokeWidth="1dp">
+                app:strokeWidth="1.2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -122,6 +142,8 @@
                     android:padding="16dp">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilModemIp"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/label_modem_ip"
@@ -142,6 +164,8 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilUsername"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -162,6 +186,8 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilPassword"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -192,39 +218,44 @@
                         android:textColor="?attr/wgTextPrimary"
                         android:textSize="13sp" />
 
-                    <TextView
-                        android:id="@+id/tvLoginStatus"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:background="@drawable/bg_badge_soft"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="8dp"
-                        android:textColor="?attr/wgTextPrimary"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-
                     <ProgressBar
                         android:id="@+id/progressLogin"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="4dp"
                         android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="8dp"
                         android:text="@string/btn_login"
                         android:textAllCaps="false"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/status_online"
                         app:cornerRadius="16dp" />
+
+                    <TextView
+                        android:id="@+id/tvLoginStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_badge_soft"
+                        android:gravity="center"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="9dp"
+                        android:text="@string/status_ready"
+                        android:textColor="?attr/wgTextPrimary"
+                        android:textSize="12sp"
+                        android:visibility="visible" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
@@ -248,7 +279,7 @@
                             android:layout_weight="1"
                             android:text="@string/btn_dashboard_offline"
                             android:textAllCaps="false"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             app:cornerRadius="14dp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -275,7 +306,6 @@
         android:id="@+id/bottomPillContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/wgBackground"
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -283,6 +313,7 @@
         app:layout_constraintStart_toStartOf="parent">
 
         <LinearLayout
+            android:id="@+id/pillBarMain"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="@drawable/bg_pill_bar"
