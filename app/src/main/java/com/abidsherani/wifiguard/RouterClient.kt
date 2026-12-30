@@ -15,11 +15,22 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-enum class BlockMode(val label: String) {
-    INTERNET_BLOCK("Internet Blocked"),
-    WIFI_BLOCK("WiFi / Modem Blocked"),
-    GUEST_MAC_BLOCK("Guest / MAC Blocked"),
-    UNBLOCK("Allowed")
+enum class BlockMode(val modeKey: String, val label: String) {
+    INTERNET_BLOCK("internet", "Internet Blocked"),
+    WIFI_BLOCK("wifi", "WiFi / Modem Blocked"),
+    GUEST_MAC_BLOCK("guest", "Guest / MAC Blocked"),
+    UNBLOCK("unblock", "Allowed");
+
+    companion object {
+        fun fromKey(mode: String): BlockMode {
+            return when (mode.trim().lowercase()) {
+                "internet", "internet_block", "wan" -> INTERNET_BLOCK
+                "wifi", "wifi_block", "wlan", "modem" -> WIFI_BLOCK
+                "guest", "mac", "guest_mac", "guest_mac_block" -> GUEST_MAC_BLOCK
+                else -> UNBLOCK
+            }
+        }
+    }
 }
 
 data class LoginResult(
@@ -80,6 +91,9 @@ object RouterClient {
     @Volatile
     private var lastDetectedType: String = "Generic"
 
+    @Volatile
+    private var lastConnectedHost: String = PrefsManager.DEFAULT_MODEM_IP
+
     fun normalizeBaseUrl(rawHost: String): String {
         val trimmed = rawHost.trim().trimEnd('/')
         if (trimmed.isEmpty()) return "http://192.168.1.1"
@@ -93,6 +107,7 @@ object RouterClient {
     suspend fun login(rawHost: String, username: String, password: String): LoginResult =
         withContext(Dispatchers.IO) {
             val baseUrl = normalizeBaseUrl(rawHost)
+            lastConnectedHost = rawHost.trim().ifEmpty { PrefsManager.DEFAULT_MODEM_IP }
             val user = username.trim()
             val pass = password
             lastAuthHeader = null
@@ -194,6 +209,12 @@ object RouterClient {
                 .add("Frm_Logintoken", token)
                 .add("Username", user)
                 .add("Password", pass)
+                .build(),
+            FormBody.Builder()
+                .add("action", "login")
+                .add("Frm_Logintoken", token)
+                .add("Frm_Username", user)
+                .add("Frm_Password", pass)
                 .build()
         )
 
@@ -312,6 +333,10 @@ object RouterClient {
             if (devices.size >= 2) break
         }
         devices.values.toList()
+    }
+
+    suspend fun blockDevice(mac: String, mode: String): BlockResult {
+        return blockDevice(lastConnectedHost, mac, "", BlockMode.fromKey(mode))
     }
 
     suspend fun blockDevice(

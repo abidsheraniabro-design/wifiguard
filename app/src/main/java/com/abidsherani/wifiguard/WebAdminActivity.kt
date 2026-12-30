@@ -14,6 +14,10 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import com.abidsherani.wifiguard.databinding.ActivityWebAdminBinding
 
 class WebAdminActivity : AppCompatActivity() {
@@ -32,6 +36,17 @@ class WebAdminActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         prefs = PrefsManager(this)
+        ThemeManager.applyPaletteToWebAdmin(this, binding, ThemeManager.getCurrentTheme(this))
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val baseTop = binding.webToolbar.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootWebAdmin) { _, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.webToolbar.updatePadding(top = baseTop + sysBars.top)
+            binding.rootWebAdmin.updatePadding(bottom = maxOf(sysBars.bottom, ime.bottom))
+            insets
+        }
 
         val host = intent.getStringExtra(EXTRA_HOST)?.takeIf { it.isNotBlank() } ?: prefs.modemIp
         routerUser = intent.getStringExtra(EXTRA_USER)?.takeIf { it.isNotEmpty() } ?: prefs.username
@@ -77,7 +92,7 @@ class WebAdminActivity : AppCompatActivity() {
                 if (!url.isNullOrBlank()) binding.tvWebUrl.text = url
                 if (!autoFillAttempted && routerUser.isNotEmpty() && routerPass.isNotEmpty()) {
                     autoFillAttempted = true
-                    binding.webViewRouter.postDelayed({ injectAutoFillJs() }, 400)
+                    binding.webViewRouter.postDelayed({ injectAutoFillJs() }, 350)
                 }
             }
 
@@ -123,31 +138,52 @@ class WebAdminActivity : AppCompatActivity() {
                     el.value = val;
                     el.dispatchEvent(new Event('input', { bubbles: true }));
                     el.dispatchEvent(new Event('change', { bubbles: true }));
+                    el.dispatchEvent(new Event('keyup', { bubbles: true }));
                     return true;
                 }
-                var userSelectors = [
-                    'input[name="Username"]', 'input[name="username"]', 'input[name="UserName"]',
-                    'input[id*="user" i]', 'input[name*="user" i]', 'input[type="text"]', 'input[type="email"]'
-                ];
-                var passSelectors = [
-                    'input[type="password"]', 'input[name="Password"]', 'input[name="password"]'
-                ];
-                var uFilled = false, pFilled = false;
-                for (var i = 0; i < userSelectors.length; i++) {
-                    var el = document.querySelector(userSelectors[i]);
-                    if (el && el.offsetParent !== null) {
-                        uFilled = setVal(el, '$escapedUser');
-                        break;
+                function fillDoc(doc) {
+                    var userSelectors = [
+                        '#Frm_Username', 'input[name="Frm_Username"]', 'input[id="Frm_Username"]',
+                        '#txt_Username', 'input[name="UserName"]', 'input[name="Username"]',
+                        'input[name="username"]', 'input[id*="user" i]', 'input[name*="user" i]',
+                        'input[type="text"]', 'input[type="email"]'
+                    ];
+                    var passSelectors = [
+                        '#Frm_Password', 'input[name="Frm_Password"]', 'input[id="Frm_Password"]',
+                        '#txt_Password', 'input[name="PassWord"]', 'input[name="Password"]',
+                        'input[name="password"]', 'input[type="password"]'
+                    ];
+                    var uFilled = false, pFilled = false;
+                    for (var i = 0; i < userSelectors.length; i++) {
+                        var el = doc.querySelector(userSelectors[i]);
+                        if (el && (el.offsetParent !== null || el.type === 'text' || el.type === 'email')) {
+                            uFilled = setVal(el, '$escapedUser');
+                            break;
+                        }
+                    }
+                    for (var j = 0; j < passSelectors.length; j++) {
+                        var pw = doc.querySelector(passSelectors[j]);
+                        if (pw && (pw.offsetParent !== null || pw.type === 'password')) {
+                            pFilled = setVal(pw, '$escapedPass');
+                            break;
+                        }
+                    }
+                    return (uFilled ? 'U' : '') + (pFilled ? 'P' : '');
+                }
+                var status = fillDoc(document);
+                if (!status) {
+                    var frames = document.querySelectorAll('iframe, frame');
+                    for (var k = 0; k < frames.length; k++) {
+                        try {
+                            var fdoc = frames[k].contentDocument || frames[k].contentWindow.document;
+                            if (fdoc) {
+                                var fstatus = fillDoc(fdoc);
+                                if (fstatus) { status = fstatus; break; }
+                            }
+                        } catch (e) {}
                     }
                 }
-                for (var j = 0; j < passSelectors.length; j++) {
-                    var pw = document.querySelector(passSelectors[j]);
-                    if (pw && pw.offsetParent !== null) {
-                        pFilled = setVal(pw, '$escapedPass');
-                        break;
-                    }
-                }
-                return (uFilled ? 'U' : '') + (pFilled ? 'P' : '');
+                return status;
             })();
         """.trimIndent()
 
@@ -155,6 +191,8 @@ class WebAdminActivity : AppCompatActivity() {
             val clean = result?.replace("\"", "").orEmpty()
             if (clean.contains("P") || clean.contains("U")) {
                 Toast.makeText(this, "Auto-filled router login fields", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Open router login form and tap Auto-Fill", Toast.LENGTH_SHORT).show()
             }
         }
     }

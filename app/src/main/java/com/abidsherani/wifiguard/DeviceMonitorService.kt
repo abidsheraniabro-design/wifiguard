@@ -116,6 +116,7 @@ class DeviceMonitorService : Service() {
         private const val SCAN_INTERVAL_MS = 30_000L
 
         fun start(context: Context) {
+            PrefsManager(context).monitorEnabled = true
             val intent = Intent(context, DeviceMonitorService::class.java).apply {
                 action = ACTION_START
             }

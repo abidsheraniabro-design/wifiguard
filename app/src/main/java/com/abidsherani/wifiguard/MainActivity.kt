@@ -110,10 +110,12 @@ class MainActivity : AppCompatActivity() {
             if (result.success) {
                 showStatus("✅ ${result.message}")
                 Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_SHORT).show()
+                DeviceMonitorService.start(this@MainActivity)
                 openDashboard()
             } else {
-                showStatus("⚠️ ${result.message}")
+                showStatus("⚠️ ${result.message} — Opening Web Admin fallback...")
                 Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_LONG).show()
+                openWebAdmin()
             }
         }
     }

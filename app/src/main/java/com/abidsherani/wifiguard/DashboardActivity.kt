@@ -4,12 +4,17 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.abidsherani.wifiguard.databinding.ActivityDashboardBinding
 import com.abidsherani.wifiguard.databinding.DialogDeviceActionsBinding
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
@@ -184,6 +189,22 @@ class DashboardActivity : AppCompatActivity() {
         val dialog = BottomSheetDialog(this)
         val sheet = DialogDeviceActionsBinding.inflate(layoutInflater)
         dialog.setContentView(sheet.root)
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+        val activeTheme = ThemeManager.getCurrentTheme(this)
+        ThemeManager.applyPaletteToBottomSheet(sheet, activeTheme)
+
+        val baseBottomPad = sheet.root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(sheet.root) { v, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.updatePadding(bottom = baseBottomPad + maxOf(sysBars.bottom, ime.bottom))
+            insets
+        }
+        dialog.setOnShowListener {
+            dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            dialog.behavior.skipCollapsed = true
+        }
 
         val currentBlock = prefs.getBlockLabel(device.mac) ?: "Allowed"
         val statusText = if (device.isOnline) "🟢 Online" else "⚪ Offline"

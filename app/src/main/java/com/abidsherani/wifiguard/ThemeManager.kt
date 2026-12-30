@@ -10,6 +10,8 @@ import androidx.annotation.StyleRes
 import androidx.core.view.WindowInsetsControllerCompat
 import com.abidsherani.wifiguard.databinding.ActivityDashboardBinding
 import com.abidsherani.wifiguard.databinding.ActivityMainBinding
+import com.abidsherani.wifiguard.databinding.ActivityWebAdminBinding
+import com.abidsherani.wifiguard.databinding.DialogDeviceActionsBinding
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
@@ -350,6 +352,30 @@ object ThemeManager {
         chip.chipBackgroundColor = ColorStateList.valueOf(p.softBadgeBg)
         chip.chipStrokeColor = ColorStateList.valueOf(p.cardStroke)
         chip.setTextColor(p.textPrimary)
+    }
+
+    fun applyPaletteToWebAdmin(activity: Activity, b: ActivityWebAdminBinding, theme: AppTheme) {
+        val p = theme.palette
+        applySystemBars(activity, p)
+        b.rootWebAdmin.setBackgroundColor(p.bgBottom)
+        b.webToolbar.setBackgroundColor(p.cardBg)
+        b.tvWebUrl.setTextColor(p.textPrimary)
+        b.btnWebBack.setTextColor(p.accent)
+        styleTonalButton(b.btnAutoFill, p)
+        styleOutlinedButton(b.btnWebReload, p)
+        b.progressWeb.progressTintList = ColorStateList.valueOf(p.accent)
+    }
+
+    fun applyPaletteToBottomSheet(b: DialogDeviceActionsBinding, theme: AppTheme) {
+        val p = theme.palette
+        val dp = b.root.resources.displayMetrics.density
+        b.root.setBackgroundColor(p.cardBg)
+        b.tvSheetTitle.setTextColor(p.textPrimary)
+        styleSoftBadge(b.tvSheetDetails, p, 14f * dp)
+        b.tvSheetDetails.setTextColor(p.textSecondary)
+        styleTonalButton(b.btnActionWifiBlock, p)
+        styleTonalButton(b.btnActionGuestMacBlock, p)
+        styleOutlinedButton(b.btnActionOpenWeb, p)
     }
 
     @Suppress("DEPRECATION")
