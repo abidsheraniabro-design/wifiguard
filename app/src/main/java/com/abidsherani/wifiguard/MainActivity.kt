@@ -19,6 +19,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefs: PrefsManager
+    private var appliedTheme: AppTheme? = null
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -27,6 +28,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
         super.onCreate(savedInstanceState)
+        KeyboardStick.prepare(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -39,18 +41,7 @@ class MainActivity : AppCompatActivity() {
             topHeader = binding.themeScroll
         )
 
-        val initialTheme = ThemeManager.getCurrentTheme(this)
-        ThemeManager.applyPaletteToMain(this, binding, initialTheme)
-        ThemeManager.bindThemeChips(
-            activity = this,
-            chipGroup = binding.chipGroupTheme,
-            blueChipId = R.id.chipThemeBlue,
-            greenChipId = R.id.chipThemeGreen,
-            redChipId = R.id.chipThemeRed,
-            darkChipId = R.id.chipThemeDark
-        ) { selectedTheme ->
-            ThemeManager.applyPaletteToMain(this, binding, selectedTheme)
-        }
+        applyThemeToScreen(ThemeManager.getCurrentTheme(this), rebindChips = true)
 
         loadSavedFields()
         setupListeners()
@@ -60,7 +51,29 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val currentTheme = ThemeManager.getCurrentTheme(this)
+        if (currentTheme != appliedTheme) {
+            applyThemeToScreen(currentTheme, rebindChips = true)
+        }
         refreshUsageCard()
+    }
+
+    private fun applyThemeToScreen(theme: AppTheme, rebindChips: Boolean) {
+        appliedTheme = theme
+        ThemeManager.applyPaletteToMain(this, binding, theme)
+        if (rebindChips) {
+            ThemeManager.bindThemeChips(
+                activity = this,
+                chipGroup = binding.chipGroupTheme,
+                blueChipId = R.id.chipThemeBlue,
+                greenChipId = R.id.chipThemeGreen,
+                redChipId = R.id.chipThemeRed,
+                darkChipId = R.id.chipThemeDark
+            ) { selectedTheme ->
+                appliedTheme = selectedTheme
+                ThemeManager.applyPaletteToMain(this, binding, selectedTheme)
+            }
+        }
     }
 
     private fun loadSavedFields() {

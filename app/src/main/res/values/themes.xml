@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Base shared attributes -->
-    <style name="Theme.WiFiGuard.Base" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.WiFiGuard.Base" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="android:windowBackground">?attr/wgBackground</item>
         <item name="android:colorBackground">?attr/wgBackground</item>

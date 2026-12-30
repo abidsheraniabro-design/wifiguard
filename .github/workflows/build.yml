@@ -36,12 +36,13 @@ jobs:
       - name: Upload app-debug.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: app-debug.apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish direct APK download to GitHub Release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -61,4 +62,4 @@ jobs:
           echo "- APK Path: \`app/build/outputs/apk/debug/app-debug.apk\`" >> $GITHUB_STEP_SUMMARY
           echo "- Size: $(du -h app/build/outputs/apk/debug/app-debug.apk | cut -f1)" >> $GITHUB_STEP_SUMMARY
           echo "- Direct Release APK: https://github.com/${{ github.repository }}/releases/download/v1.0.0/app-debug.apk" >> $GITHUB_STEP_SUMMARY
-          echo "- Download from the **Artifacts** section above as \`app-debug\`." >> $GITHUB_STEP_SUMMARY
+          echo "- Download from the **Artifacts** section above as \`app-debug.apk\`." >> $GITHUB_STEP_SUMMARY

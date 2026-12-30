@@ -361,7 +361,6 @@
                         android:textAllCaps="false"
                         android:textSize="15sp"
                         android:textStyle="bold"
-                        app:backgroundTint="@color/status_online"
                         app:cornerRadius="16dp" />
 
                     <TextView

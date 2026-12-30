@@ -6,14 +6,10 @@ import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.abidsherani.wifiguard.databinding.ActivityDashboardBinding
 import com.abidsherani.wifiguard.databinding.DialogDeviceActionsBinding
@@ -28,6 +24,7 @@ class DashboardActivity : AppCompatActivity() {
     private lateinit var prefs: PrefsManager
     private var currentDevices: List<LanDevice> = emptyList()
     private var updatingSwitchSilently = false
+    private var appliedTheme: AppTheme? = null
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -45,6 +42,7 @@ class DashboardActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
         super.onCreate(savedInstanceState)
+        KeyboardStick.prepare(this)
         binding = ActivityDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -57,18 +55,7 @@ class DashboardActivity : AppCompatActivity() {
             topHeader = binding.headerContainer
         )
 
-        val initialTheme = ThemeManager.getCurrentTheme(this)
-        ThemeManager.applyPaletteToDashboard(this, binding, initialTheme)
-        ThemeManager.bindThemeChips(
-            activity = this,
-            chipGroup = binding.chipGroupThemeDash,
-            blueChipId = R.id.chipDashBlue,
-            greenChipId = R.id.chipDashGreen,
-            redChipId = R.id.chipDashRed,
-            darkChipId = R.id.chipDashDark
-        ) { selectedTheme ->
-            ThemeManager.applyPaletteToDashboard(this, binding, selectedTheme)
-        }
+        applyThemeToScreen(ThemeManager.getCurrentTheme(this), rebindChips = true)
 
         binding.tvHeaderSubtitle.text = "Modem: ${prefs.modemIp} • Developer: Abid Sherani"
         binding.etBundleName.setText(prefs.bundleName)
@@ -82,8 +69,30 @@ class DashboardActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val currentTheme = ThemeManager.getCurrentTheme(this)
+        if (currentTheme != appliedTheme) {
+            applyThemeToScreen(currentTheme, rebindChips = true)
+        }
         refreshUsageCard()
         updateMonitorUi()
+    }
+
+    private fun applyThemeToScreen(theme: AppTheme, rebindChips: Boolean) {
+        appliedTheme = theme
+        ThemeManager.applyPaletteToDashboard(this, binding, theme)
+        if (rebindChips) {
+            ThemeManager.bindThemeChips(
+                activity = this,
+                chipGroup = binding.chipGroupThemeDash,
+                blueChipId = R.id.chipDashBlue,
+                greenChipId = R.id.chipDashGreen,
+                redChipId = R.id.chipDashRed,
+                darkChipId = R.id.chipDashDark
+            ) { selectedTheme ->
+                appliedTheme = selectedTheme
+                ThemeManager.applyPaletteToDashboard(this, binding, selectedTheme)
+            }
+        }
     }
 
     private fun setupListeners() {
@@ -211,21 +220,16 @@ class DashboardActivity : AppCompatActivity() {
         val dialog = BottomSheetDialog(this)
         val sheet = DialogDeviceActionsBinding.inflate(layoutInflater)
         dialog.setContentView(sheet.root)
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         val activeTheme = ThemeManager.getCurrentTheme(this)
         ThemeManager.applyPaletteToBottomSheet(sheet, activeTheme)
+        ThemeManager.applyPaletteToBottomSheetWindow(dialog, activeTheme)
 
-        val baseBottomPad = sheet.root.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(sheet.root) { v, insets ->
-            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            v.updatePadding(bottom = baseBottomPad + maxOf(sysBars.bottom, ime.bottom))
-            insets
-        }
         dialog.setOnShowListener {
             dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
             dialog.behavior.skipCollapsed = true
+            ThemeManager.applyPaletteToBottomSheetWindow(dialog, activeTheme)
+            KeyboardStick.applyBottomSheetInsets(sheet.root, dialog.window)
         }
 
         val currentBlock = prefs.getBlockLabel(device.mac) ?: "Allowed"

@@ -55,6 +55,6 @@
     <!-- Status colors -->
     <color name="status_online">#1B9E5A</color>
     <color name="status_offline">#8A94A6</color>
-    <color name="status_blocked">#D32F2F</color>
+    <color name="status_blocked">#B3261E</color>
     <color name="status_warning">#EF6C00</color>
 </resources>

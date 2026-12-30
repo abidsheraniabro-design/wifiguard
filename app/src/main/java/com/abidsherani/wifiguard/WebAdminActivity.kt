@@ -15,7 +15,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.abidsherani.wifiguard.databinding.ActivityWebAdminBinding
@@ -32,21 +31,26 @@ class WebAdminActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
         super.onCreate(savedInstanceState)
+        KeyboardStick.prepare(this)
         binding = ActivityWebAdminBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         prefs = PrefsManager(this)
         ThemeManager.applyPaletteToWebAdmin(this, binding, ThemeManager.getCurrentTheme(this))
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
         val baseTop = binding.webToolbar.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootWebAdmin) { _, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             binding.webToolbar.updatePadding(top = baseTop + sysBars.top)
-            binding.rootWebAdmin.updatePadding(bottom = maxOf(sysBars.bottom, ime.bottom))
+            binding.rootWebAdmin.updatePadding(
+                left = sysBars.left,
+                right = sysBars.right,
+                bottom = maxOf(sysBars.bottom, ime.bottom)
+            )
             insets
         }
+        ViewCompat.requestApplyInsets(binding.rootWebAdmin)
 
         val host = intent.getStringExtra(EXTRA_HOST)?.takeIf { it.isNotBlank() } ?: prefs.modemIp
         routerUser = intent.getStringExtra(EXTRA_USER)?.takeIf { it.isNotEmpty() } ?: prefs.username

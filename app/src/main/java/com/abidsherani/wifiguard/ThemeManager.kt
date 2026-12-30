@@ -3,6 +3,7 @@ package com.abidsherani.wifiguard
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.EditText
@@ -12,6 +13,7 @@ import com.abidsherani.wifiguard.databinding.ActivityDashboardBinding
 import com.abidsherani.wifiguard.databinding.ActivityMainBinding
 import com.abidsherani.wifiguard.databinding.ActivityWebAdminBinding
 import com.abidsherani.wifiguard.databinding.DialogDeviceActionsBinding
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
@@ -40,7 +42,8 @@ data class ThemePalette(
     val chipCheckedText: Int,
     val chipUncheckedBg: Int,
     val chipUncheckedText: Int,
-    val chipStroke: Int
+    val chipStroke: Int,
+    val darkTheme: Boolean = false
 )
 
 enum class AppTheme(
@@ -162,7 +165,8 @@ enum class AppTheme(
             chipCheckedText = Color.parseColor("#11141A"),
             chipUncheckedBg = Color.parseColor("#1F242E"),
             chipUncheckedText = Color.parseColor("#E6D59D"),
-            chipStroke = Color.parseColor("#5C4D26")
+            chipStroke = Color.parseColor("#5C4D26"),
+            darkTheme = true
         )
     );
 
@@ -382,13 +386,29 @@ object ThemeManager {
     fun applyPaletteToBottomSheet(b: DialogDeviceActionsBinding, theme: AppTheme) {
         val p = theme.palette
         val dp = b.root.resources.displayMetrics.density
-        b.root.setBackgroundColor(p.cardBg)
+        b.root.background = makeRoundedTopRect(p.cardBg, 22f * dp)
         b.tvSheetTitle.setTextColor(p.textPrimary)
         styleSoftBadge(b.tvSheetDetails, p, 14f * dp)
         b.tvSheetDetails.setTextColor(p.textSecondary)
+        stylePrimaryButton(b.btnActionInternetBlock, p)
         styleTonalButton(b.btnActionWifiBlock, p)
         styleTonalButton(b.btnActionGuestMacBlock, p)
+        styleTonalButton(b.btnActionUnblock, p)
         styleOutlinedButton(b.btnActionOpenWeb, p)
+    }
+
+    /** Theme the native BottomSheetDialog window/container for the active palette. */
+    fun applyPaletteToBottomSheetWindow(dialog: BottomSheetDialog, theme: AppTheme) {
+        val p = theme.palette
+        val dp = dialog.context.resources.displayMetrics.density
+        dialog.window?.let { window ->
+            window.navigationBarColor = p.bgBottom
+            window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            val controller = WindowInsetsControllerCompat(window, window.decorView)
+            controller.isAppearanceLightNavigationBars = !p.darkTheme
+        }
+        val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        bottomSheet?.background = makeRoundedTopRect(p.cardBg, 22f * dp)
     }
 
     @Suppress("DEPRECATION")
@@ -397,7 +417,7 @@ object ThemeManager {
         activity.window.navigationBarColor = p.bgBottom
         val controller = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
         controller.isAppearanceLightStatusBars = p.lightStatusBar
-        controller.isAppearanceLightNavigationBars = p.bgBottom != Color.parseColor("#1D1A12")
+        controller.isAppearanceLightNavigationBars = !p.darkTheme
     }
 
     private fun styleTextInput(layout: TextInputLayout, editText: EditText, p: ThemePalette) {
@@ -453,6 +473,19 @@ object ThemeManager {
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(topColor, bottomColor)
         )
+    }
+
+    private fun makeRoundedTopRect(fill: Int, radiusPx: Float): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(fill)
+            cornerRadii = floatArrayOf(
+                radiusPx, radiusPx,
+                radiusPx, radiusPx,
+                0f, 0f,
+                0f, 0f
+            )
+        }
     }
 
     private fun makeRoundedRect(fill: Int, stroke: Int, radiusPx: Float, strokeWidthPx: Float): GradientDrawable {
