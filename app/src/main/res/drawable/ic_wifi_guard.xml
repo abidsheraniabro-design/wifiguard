@@ -3,40 +3,57 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Background circle -->
+
+    <!-- Shield background (deep royal blue) -->
     <path
         android:fillColor="#0D47A1"
-        android:pathData="M54,4a50,50 0,1 0,0 100a50,50 0,1 0,0 -100z" />
-    <!-- Shield -->
+        android:pathData="M54,8 L92,22 L92,50 C92,74 75,92 54,100 C33,92 16,74 16,50 L16,22 Z" />
+
+    <!-- Gold outer shield border -->
     <path
-        android:fillColor="#1565C0"
-        android:pathData="M54,18 L82,30 L82,52 C82,70 70,84 54,92 C38,84 26,70 26,52 L26,30 Z" />
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,12 L88,24.5 L88,50 C88,71.5 72.5,88 54,95.5 C35.5,88 20,71.5 20,50 L20,24.5 Z"
+        android:strokeColor="#FFD54F"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round" />
+
+    <!-- Subtle inner blue gradient highlight -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#D4AF37"
-        android:strokeWidth="2.5"
-        android:pathData="M54,18 L82,30 L82,52 C82,70 70,84 54,92 C38,84 26,70 26,52 L26,30 Z" />
-    <!-- WiFi arcs -->
+        android:fillColor="#1976D2"
+        android:fillAlpha="0.55"
+        android:pathData="M54,15 L84,26.5 L84,49 C84,56 82,62 79,68 C67,56 41,56 29,68 C26,62 24,56 24,49 L24,26.5 Z" />
+
+    <!-- Outer WiFi arc (gold) -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:pathData="M40,58 C46,50 62,50 68,58" />
+        android:fillColor="@android:color/transparent"
+        android:pathData="M29,43 C42.8,29.5 65.2,29.5 79,43"
+        android:strokeColor="#FFD54F"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round" />
+
+    <!-- Middle WiFi arc (sky blue/white) -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#D4AF37"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:pathData="M34,50 C44,38 64,38 74,50" />
+        android:fillColor="@android:color/transparent"
+        android:pathData="M36.5,52 C46.2,42.5 61.8,42.5 71.5,52"
+        android:strokeColor="#E3F2FD"
+        android:strokeWidth="5.0"
+        android:strokeLineCap="round" />
+
+    <!-- Inner WiFi arc (gold) -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:pathData="M28,42 C42,26 66,26 80,42" />
-    <!-- Dot -->
+        android:fillColor="@android:color/transparent"
+        android:pathData="M44,61 C49.5,55.5 58.5,55.5 64,61"
+        android:strokeColor="#FFC107"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round" />
+
+    <!-- Center dot (white/gold core) -->
     <path
-        android:fillColor="#D4AF37"
-        android:pathData="M54,66m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" />
+        android:fillColor="#FFD54F"
+        android:pathData="M54,68 m-4.8,0 a4.8,4.8 0 1,0 9.6,0 a4.8,4.8 0 1,0 -9.6,0" />
+
+    <!-- Tiny inner highlight dot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52.5,66.5 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0" />
 </vector>

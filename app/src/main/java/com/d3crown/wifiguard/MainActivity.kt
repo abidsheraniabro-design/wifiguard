@@ -1,0 +1,194 @@
+package com.d3crown.wifiguard
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.d3crown.wifiguard.databinding.ActivityMainBinding
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var prefs: PrefsManager
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { /* Permissions are optional enhancements for SSID, SIM name, and alerts */ }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.applyTheme(this)
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        prefs = PrefsManager(this)
+
+        KeyboardStick.attach(
+            activity = this,
+            rootView = binding.rootMain,
+            bottomBar = binding.bottomPillContainer,
+            topHeader = binding.themeScroll
+        )
+
+        ThemeManager.bindThemeChips(
+            activity = this,
+            chipGroup = binding.chipGroupTheme,
+            blueChipId = R.id.chipThemeBlue,
+            greenChipId = R.id.chipThemeGreen,
+            redChipId = R.id.chipThemeRed,
+            darkChipId = R.id.chipThemeDark
+        )
+
+        loadSavedFields()
+        setupListeners()
+        requestRuntimePermissionsIfNeeded()
+    }
+
+    private fun loadSavedFields() {
+        binding.etModemIp.setText(prefs.modemIp)
+        binding.cbRemember.isChecked = prefs.rememberCredentials
+        if (prefs.rememberCredentials) {
+            binding.etUsername.setText(prefs.username)
+            binding.etPassword.setText(prefs.password)
+        }
+        showQuickNote(prefs.quickNote)
+    }
+
+    private fun setupListeners() {
+        binding.btnLogin.setOnClickListener { performRouterLogin() }
+        binding.btnWebAdmin.setOnClickListener { openWebAdmin() }
+        binding.btnOfflineScan.setOnClickListener {
+            saveCurrentInputs()
+            openDashboard()
+        }
+
+        binding.btnQuickGo.setOnClickListener { handleQuickInput() }
+        binding.etQuickInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_GO) {
+                handleQuickInput()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun performRouterLogin() {
+        val host = binding.etModemIp.text?.toString()?.trim().orEmpty().ifEmpty { PrefsManager.DEFAULT_MODEM_IP }
+        val user = binding.etUsername.text?.toString()?.trim().orEmpty()
+        val pass = binding.etPassword.text?.toString().orEmpty()
+        saveCurrentInputs()
+
+        if (user.isEmpty() || pass.isEmpty()) {
+            showStatus("Enter router username and password, or tap Quick Local Scan.")
+            Toast.makeText(this, "Please enter username & password", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        binding.progressLogin.visibility = View.VISIBLE
+        binding.btnLogin.isEnabled = false
+        showStatus("Connecting to $host ...")
+
+        lifecycleScope.launch {
+            val result = RouterClient.login(host, user, pass)
+            binding.progressLogin.visibility = View.GONE
+            binding.btnLogin.isEnabled = true
+
+            if (result.success) {
+                showStatus("✅ ${result.message}")
+                Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_SHORT).show()
+                openDashboard()
+            } else {
+                showStatus("⚠️ ${result.message}")
+                Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun handleQuickInput() {
+        val input = binding.etQuickInput.text?.toString()?.trim().orEmpty()
+        if (input.isEmpty()) {
+            Toast.makeText(this, "Type an IP address or note first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ipRegex = Regex("""^(https?://)?(\d{1,3}\.){3}\d{1,3}(:\d+)?$""")
+        if (ipRegex.matches(input)) {
+            binding.etModemIp.setText(input)
+            prefs.modemIp = input
+            Toast.makeText(this, "Modem IP updated to $input", Toast.LENGTH_SHORT).show()
+        } else {
+            prefs.quickNote = input
+            showQuickNote(input)
+            Toast.makeText(this, "Note saved", Toast.LENGTH_SHORT).show()
+        }
+        binding.etQuickInput.text?.clear()
+    }
+
+    private fun showQuickNote(note: String) {
+        if (note.isNotBlank()) {
+            binding.tvQuickNoteMain.text = "Saved Note: $note"
+            binding.tvQuickNoteMain.visibility = View.VISIBLE
+        } else {
+            binding.tvQuickNoteMain.visibility = View.GONE
+        }
+    }
+
+    private fun showStatus(msg: String) {
+        binding.tvLoginStatus.text = msg
+        binding.tvLoginStatus.visibility = View.VISIBLE
+    }
+
+    private fun saveCurrentInputs() {
+        val host = binding.etModemIp.text?.toString()?.trim().orEmpty().ifEmpty { PrefsManager.DEFAULT_MODEM_IP }
+        val user = binding.etUsername.text?.toString()?.trim().orEmpty()
+        val pass = binding.etPassword.text?.toString().orEmpty()
+        val remember = binding.cbRemember.isChecked
+        prefs.saveCredentials(host, user, pass, remember)
+    }
+
+    private fun openDashboard() {
+        startActivity(Intent(this, DashboardActivity::class.java))
+    }
+
+    private fun openWebAdmin() {
+        saveCurrentInputs()
+        val intent = Intent(this, WebAdminActivity::class.java).apply {
+            putExtra(WebAdminActivity.EXTRA_HOST, binding.etModemIp.text?.toString()?.trim().orEmpty())
+            putExtra(WebAdminActivity.EXTRA_USER, binding.etUsername.text?.toString()?.trim().orEmpty())
+            putExtra(WebAdminActivity.EXTRA_PASS, binding.etPassword.text?.toString().orEmpty())
+        }
+        startActivity(intent)
+    }
+
+    private fun requestRuntimePermissionsIfNeeded() {
+        val needed = mutableListOf<String>()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.READ_PHONE_STATE)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (needed.isNotEmpty()) {
+            permissionLauncher.launch(needed.toTypedArray())
+        }
+    }
+}

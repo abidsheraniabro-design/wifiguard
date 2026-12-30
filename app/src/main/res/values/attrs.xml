@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="wgBackground" format="color" />
+    <attr name="wgSurface" format="color" />
+    <attr name="wgSurfaceElevated" format="color" />
+    <attr name="wgTextPrimary" format="color" />
+    <attr name="wgTextSecondary" format="color" />
+    <attr name="wgAccent" format="color" />
+    <attr name="wgAccentSoft" format="color" />
+    <attr name="wgStroke" format="color" />
+</resources>

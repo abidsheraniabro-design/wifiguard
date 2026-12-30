@@ -1,46 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootWebAdmin"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:background="?attr/wgBackground">
 
     <LinearLayout
-        android:id="@+id/topBarWeb"
+        android:id="@+id/webToolbar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="?attr/wgSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnBackWeb"
+            android:id="@+id/btnWebBack"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Back" />
+            android:layout_height="38dp"
+            android:minWidth="0dp"
+            android:text="← Back"
+            android:textAllCaps="false"
+            android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/tvWebTitle"
+            android:id="@+id/tvWebUrl"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
             android:layout_weight="1"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:text="Router Web Admin"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:text="http://192.168.1.1"
+            android:textColor="?attr/wgTextPrimary"
+            android:textSize="12sp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnReloadWeb"
-            style="@style/Widget.Material3.Button.TextButton"
+            android:id="@+id/btnAutoFill"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Reload" />
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="Auto-Fill"
+            android:textAllCaps="false"
+            android:textSize="11sp"
+            app:cornerRadius="12dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnWebReload"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="↻"
+            android:textSize="13sp"
+            app:cornerRadius="12dp" />
     </LinearLayout>
 
     <ProgressBar
@@ -48,20 +71,19 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="0dp"
         android:layout_height="3dp"
-        android:indeterminate="false"
         android:max="100"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@+id/topBarWeb"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/webToolbar" />
 
     <WebView
-        android:id="@+id/webViewAdmin"
+        android:id="@+id/webViewRouter"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@+id/progressWeb"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/progressWeb" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

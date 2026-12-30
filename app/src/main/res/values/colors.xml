@@ -1,41 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="white">#FFFFFFFF</color>
-    <color name="black">#FF000000</color>
+    <color name="launcher_bg">#0A2540</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
 
-    <!-- Blue theme -->
+    <!-- Blue Theme (Default) -->
     <color name="blue_primary">#1565C0</color>
     <color name="blue_primary_dark">#0D47A1</color>
-    <color name="blue_accent">#42A5F5</color>
-    <color name="blue_bg">#F3F8FF</color>
+    <color name="blue_accent">#FFB300</color>
+    <color name="blue_accent_soft">#E3F2FD</color>
+    <color name="blue_bg">#F3F7FC</color>
     <color name="blue_surface">#FFFFFF</color>
-    <color name="blue_on_primary">#FFFFFF</color>
+    <color name="blue_surface_elevated">#EAF2FC</color>
+    <color name="blue_stroke">#CBDDF4</color>
+    <color name="blue_text_primary">#102033</color>
+    <color name="blue_text_secondary">#52667D</color>
 
-    <!-- Green theme -->
-    <color name="green_primary">#2E7D32</color>
-    <color name="green_primary_dark">#1B5E20</color>
-    <color name="green_accent">#66BB6A</color>
-    <color name="green_bg">#F2FAF2</color>
+    <!-- Green Theme -->
+    <color name="green_primary">#1B7F4B</color>
+    <color name="green_primary_dark">#115C35</color>
+    <color name="green_accent">#26A65B</color>
+    <color name="green_accent_soft">#E6F5EC</color>
+    <color name="green_bg">#F2F8F4</color>
     <color name="green_surface">#FFFFFF</color>
-    <color name="green_on_primary">#FFFFFF</color>
+    <color name="green_surface_elevated">#E8F3EC</color>
+    <color name="green_stroke">#C4E1CF</color>
+    <color name="green_text_primary">#102A1C</color>
+    <color name="green_text_secondary">#4C6B59</color>
 
-    <!-- Red theme -->
+    <!-- Red Theme -->
     <color name="red_primary">#C62828</color>
     <color name="red_primary_dark">#8E0000</color>
-    <color name="red_accent">#EF5350</color>
-    <color name="red_bg">#FFF6F6</color>
+    <color name="red_accent">#E53935</color>
+    <color name="red_accent_soft">#FDECEA</color>
+    <color name="red_bg">#FCF4F4</color>
     <color name="red_surface">#FFFFFF</color>
-    <color name="red_on_primary">#FFFFFF</color>
+    <color name="red_surface_elevated">#F9EAEA</color>
+    <color name="red_stroke">#ECC8C8</color>
+    <color name="red_text_primary">#2E1414</color>
+    <color name="red_text_secondary">#735050</color>
 
-    <!-- Dark Gold theme -->
+    <!-- Dark Gold Theme -->
     <color name="dark_primary">#D4AF37</color>
-    <color name="dark_primary_dark">#A8891F</color>
-    <color name="dark_accent">#FFD54F</color>
-    <color name="dark_bg">#121212</color>
-    <color name="dark_surface">#1E1E1E</color>
-    <color name="dark_on_primary">#1A1A1A</color>
-    <color name="dark_text">#F5F0E1</color>
+    <color name="dark_primary_dark">#0E1116</color>
+    <color name="dark_accent">#F2C94C</color>
+    <color name="dark_accent_soft">#2B2618</color>
+    <color name="dark_bg">#11141A</color>
+    <color name="dark_surface">#1A1F28</color>
+    <color name="dark_surface_elevated">#232936</color>
+    <color name="dark_stroke">#3A3524</color>
+    <color name="dark_text_primary">#F5F1E6</color>
+    <color name="dark_text_secondary">#ABA79B</color>
 
-    <color name="pill_online">#2E7D32</color>
-    <color name="pill_offline">#9E9E9E</color>
-    <color name="danger">#D32F2F</color>
+    <!-- Status colors -->
+    <color name="status_online">#1B9E5A</color>
+    <color name="status_offline">#8A94A6</color>
+    <color name="status_blocked">#D32F2F</color>
+    <color name="status_warning">#EF6C00</color>
 </resources>
