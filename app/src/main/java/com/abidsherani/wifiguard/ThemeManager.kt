@@ -250,6 +250,19 @@ object ThemeManager {
         b.tvAppTitle.setTextColor(p.textPrimary)
         b.tvDeveloperCredit.setTextColor(p.textSecondary)
 
+        b.cardUsageMain.setCardBackgroundColor(p.cardBg)
+        b.cardUsageMain.strokeColor = p.cardStroke
+        b.tvUsageMainTitle.setTextColor(p.textPrimary)
+        b.tvUsageLine1.setTextColor(p.textPrimary)
+        b.tvUsageLine2.setTextColor(p.textSecondary)
+        styleSoftBadge(b.tvUsageLine3, p, 12f * dp)
+        b.tvUsageLine3.setTextColor(p.textPrimary)
+        b.etBundleMain.background = makeRoundedRect(p.pillBg, p.pillStroke, 18f * dp, 1.2f * dp)
+        b.etBundleMain.setTextColor(p.textPrimary)
+        b.etBundleMain.setHintTextColor(p.textSecondary)
+        stylePrimaryButton(b.btnSaveBundleMain, p)
+        b.btnUsagePermMain.setTextColor(p.accent)
+
         b.cardCredentials.setCardBackgroundColor(p.cardBg)
         b.cardCredentials.strokeColor = p.cardStroke
 

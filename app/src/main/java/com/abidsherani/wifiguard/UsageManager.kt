@@ -28,22 +28,26 @@ data class UsageSummary(
 object UsageManager {
 
     fun hasUsageStatsPermission(context: Context): Boolean {
-        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            appOps.unsafeCheckOpNoThrow(
-                AppOpsManager.OPSTR_GET_USAGE_STATS,
-                Process.myUid(),
-                context.packageName
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            appOps.checkOpNoThrow(
-                AppOpsManager.OPSTR_GET_USAGE_STATS,
-                Process.myUid(),
-                context.packageName
-            )
+        return try {
+            val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                appOps.unsafeCheckOpNoThrow(
+                    AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    Process.myUid(),
+                    context.packageName
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                appOps.checkOpNoThrow(
+                    AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    Process.myUid(),
+                    context.packageName
+                )
+            }
+            mode == AppOpsManager.MODE_ALLOWED
+        } catch (_: Exception) {
+            false
         }
-        return mode == AppOpsManager.MODE_ALLOWED
     }
 
     fun openUsageAccessIntent(): Intent {
@@ -134,25 +138,26 @@ object UsageManager {
 
     @Suppress("DEPRECATION")
     fun detectActiveConnection(context: Context): Pair<String, String> {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = cm.activeNetwork
-        val caps = if (network != null) cm.getNetworkCapabilities(network) else null
+        return try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = cm.activeNetwork
+            val caps = if (network != null) cm.getNetworkCapabilities(network) else null
 
-        if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-            val ssid = getWifiSsid(context)
-            return "WiFi" to ssid
+            when {
+                caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> {
+                    "WiFi" to getWifiSsid(context)
+                }
+                caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> {
+                    "Mobile Data" to getCarrierName(context)
+                }
+                caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> {
+                    "Ethernet" to "LAN"
+                }
+                else -> "Offline" to "Offline"
+            }
+        } catch (_: Exception) {
+            "Offline" to "Offline"
         }
-
-        if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
-            val carrier = getCarrierName(context)
-            return "Mobile Data" to carrier
-        }
-
-        if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
-            return "Ethernet" to "LAN"
-        }
-
-        return "Offline" to "No Active Network"
     }
 
     @Suppress("DEPRECATION")
@@ -162,12 +167,12 @@ object UsageManager {
             val raw = wm.connectionInfo?.ssid ?: ""
             val clean = raw.removePrefix("\"").removeSuffix("\"")
             if (clean.isBlank() || clean.equals("<unknown ssid>", true)) {
-                "Connected WiFi (Grant Location for SSID)"
+                "WiFi Connected"
             } else {
                 clean
             }
         } catch (_: Exception) {
-            "Connected WiFi"
+            "WiFi Connected"
         }
     }
 
@@ -193,6 +198,23 @@ object UsageManager {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
+    }
+
+    fun formatActiveLine(summary: UsageSummary): String {
+        return when (summary.connectionType) {
+            "Offline" -> "Active: Offline"
+            else -> "Active: ${summary.connectionType} • ${summary.connectionName}"
+        }
+    }
+
+    fun formatBundleLine(savedBundle: String): String {
+        val label = savedBundle.trim().ifEmpty { "ISP/Router WiFi" }
+        return "Bundle: $label"
+    }
+
+    fun formatTodayLine(summary: UsageSummary): String {
+        val suffix = if (summary.usedFallback) " (est.)" else ""
+        return "Today: WiFi ${formatMb(summary.wifiMbToday)} • Mobile ${formatMb(summary.mobileMbToday)}$suffix"
     }
 
     fun formatMb(mb: Double): String {

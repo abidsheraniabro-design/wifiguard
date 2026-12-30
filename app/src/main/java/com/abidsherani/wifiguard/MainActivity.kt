@@ -22,7 +22,7 @@ class MainActivity : AppCompatActivity() {
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* Permissions are optional enhancements for SSID, SIM name, and alerts */ }
+    ) { refreshUsageCard() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
@@ -54,7 +54,13 @@ class MainActivity : AppCompatActivity() {
 
         loadSavedFields()
         setupListeners()
+        refreshUsageCard()
         requestRuntimePermissionsIfNeeded()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshUsageCard()
     }
 
     private fun loadSavedFields() {
@@ -64,10 +70,28 @@ class MainActivity : AppCompatActivity() {
             binding.etUsername.setText(prefs.username)
             binding.etPassword.setText(prefs.password)
         }
+        binding.etBundleMain.setText(prefs.bundleName)
         showQuickNote(prefs.quickNote)
     }
 
     private fun setupListeners() {
+        binding.btnSaveBundleMain.setOnClickListener { saveBundleAndRefresh() }
+        binding.etBundleMain.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                saveBundleAndRefresh()
+                true
+            } else {
+                false
+            }
+        }
+        binding.btnUsagePermMain.setOnClickListener {
+            try {
+                startActivity(UsageManager.openUsageAccessIntent())
+            } catch (_: Exception) {
+                Toast.makeText(this, "Usage Access settings unavailable on this device", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         binding.btnLogin.setOnClickListener { performRouterLogin() }
         binding.btnWebAdmin.setOnClickListener { openWebAdmin() }
         binding.btnOfflineScan.setOnClickListener {
@@ -83,6 +107,29 @@ class MainActivity : AppCompatActivity() {
             } else {
                 false
             }
+        }
+    }
+
+    private fun saveBundleAndRefresh() {
+        val name = binding.etBundleMain.text?.toString()?.trim().orEmpty()
+        prefs.bundleName = name
+        refreshUsageCard()
+        Toast.makeText(
+            this,
+            if (name.isEmpty()) "Bundle cleared" else "Bundle saved: $name",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun refreshUsageCard() {
+        val summary = UsageManager.getTodayUsageSummary(this, prefs)
+        binding.tvUsageLine1.text = UsageManager.formatActiveLine(summary)
+        binding.tvUsageLine2.text = UsageManager.formatBundleLine(prefs.bundleName)
+        binding.tvUsageLine3.text = UsageManager.formatTodayLine(summary)
+        binding.btnUsagePermMain.text = if (summary.hasUsagePermission) {
+            "Usage OK ✓"
+        } else {
+            getString(R.string.btn_usage_permission)
         }
     }
 
