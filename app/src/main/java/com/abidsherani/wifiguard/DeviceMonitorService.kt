@@ -1,5 +1,6 @@
 package com.abidsherani.wifiguard
 
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -29,8 +30,20 @@ class DeviceMonitorService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            isRunning = false
             prefs.monitorEnabled = false
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            scanJob?.cancel()
+            try {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } catch (_: Exception) {
+            }
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        // If restarted by the OS with null intent after user turned monitoring off, exit cleanly
+        if (intent == null && !prefs.monitorEnabled) {
+            isRunning = false
             stopSelf()
             return START_NOT_STICKY
         }
@@ -40,16 +53,30 @@ class DeviceMonitorService : Service() {
             this,
             "Monitoring WiFi every 30 seconds for new MACs..."
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NotificationHelper.MONITOR_NOTIFICATION_ID,
-                initialNotif,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            )
-        } else {
-            startForeground(NotificationHelper.MONITOR_NOTIFICATION_ID, initialNotif)
+
+        val foregroundStarted = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NotificationHelper.MONITOR_NOTIFICATION_ID,
+                    initialNotif,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                )
+            } else {
+                startForeground(NotificationHelper.MONITOR_NOTIFICATION_ID, initialNotif)
+            }
+            true
+        } catch (_: Exception) {
+            // Avoid crashes if Android 12+ blocks foreground restart under background limits
+            false
         }
 
+        if (!foregroundStarted) {
+            isRunning = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        isRunning = true
         startMonitorLoop()
         return START_STICKY
     }
@@ -87,14 +114,20 @@ class DeviceMonitorService : Service() {
                         }
                     }
 
-                    val updatedNotif = NotificationHelper.buildMonitorNotification(
-                        applicationContext,
-                        "Active • ${allDevices.size} device(s) • ${prefs.getKnownMacs().size} known MACs"
-                    )
-                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                    nm.notify(NotificationHelper.MONITOR_NOTIFICATION_ID, updatedNotif)
+                    if (NotificationHelper.hasNotificationPermission(applicationContext)) {
+                        try {
+                            val updatedNotif = NotificationHelper.buildMonitorNotification(
+                                applicationContext,
+                                "Active • ${allDevices.size} device(s) • ${prefs.getKnownMacs().size} known MACs"
+                            )
+                            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                            nm.notify(NotificationHelper.MONITOR_NOTIFICATION_ID, updatedNotif)
+                        } catch (_: SecurityException) {
+                            // Notification permission revoked at runtime
+                        }
+                    }
                 } catch (_: Exception) {
-                    // Keep monitoring resilient across network switches
+                    // Keep monitoring resilient across network switches and restarts
                 }
 
                 delay(SCAN_INTERVAL_MS)
@@ -103,6 +136,7 @@ class DeviceMonitorService : Service() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         scanJob?.cancel()
         serviceScope.cancel()
         super.onDestroy()
@@ -115,23 +149,37 @@ class DeviceMonitorService : Service() {
         const val ACTION_STOP = "com.abidsherani.wifiguard.ACTION_STOP_MONITOR"
         private const val SCAN_INTERVAL_MS = 30_000L
 
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+
         fun start(context: Context) {
             PrefsManager(context).monitorEnabled = true
             val intent = Intent(context, DeviceMonitorService::class.java).apply {
                 action = ACTION_START
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (_: Exception) {
+                isRunning = false
             }
         }
 
         fun stop(context: Context) {
+            PrefsManager(context).monitorEnabled = false
+            isRunning = false
             val intent = Intent(context, DeviceMonitorService::class.java).apply {
                 action = ACTION_STOP
             }
-            context.startService(intent)
+            try {
+                context.startService(intent)
+            } catch (_: Exception) {
+                // Service may already be stopped
+            }
         }
     }
 }

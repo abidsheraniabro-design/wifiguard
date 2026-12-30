@@ -1,12 +1,15 @@
 package com.abidsherani.wifiguard
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,6 +27,20 @@ class DashboardActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDashboardBinding
     private lateinit var prefs: PrefsManager
     private var currentDevices: List<LanDevice> = emptyList()
+    private var updatingSwitchSilently = false
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(
+                this,
+                "Allow notifications to see new device alerts (vibration will still trigger).",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        updateMonitorUi()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
@@ -90,14 +107,19 @@ class DashboardActivity : AppCompatActivity() {
             Toast.makeText(this, if (name.isEmpty()) "Bundle cleared" else "Bundle saved: $name", Toast.LENGTH_SHORT).show()
         }
 
-        binding.switchMonitor.isChecked = prefs.monitorEnabled
         binding.switchMonitor.setOnCheckedChangeListener { _, isChecked ->
+            if (updatingSwitchSilently) return@setOnCheckedChangeListener
             if (isChecked) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !NotificationHelper.hasNotificationPermission(this)
+                ) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
                 DeviceMonitorService.start(this)
-                Toast.makeText(this, "30s new device monitor started", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "30s new device monitor active", Toast.LENGTH_SHORT).show()
             } else {
                 DeviceMonitorService.stop(this)
-                Toast.makeText(this, "Device monitor stopped", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Device monitor paused", Toast.LENGTH_SHORT).show()
             }
             updateMonitorUi()
         }
@@ -239,8 +261,22 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun updateMonitorUi() {
-        val state = if (prefs.monitorEnabled) "Running (every 30s)" else "Service stopped"
-        binding.tvMonitorStatus.text = "Known MACs: ${prefs.getKnownMacs().size} • $state"
+        val active = DeviceMonitorService.isRunning || prefs.monitorEnabled
+        updatingSwitchSilently = true
+        binding.switchMonitor.isChecked = active
+        updatingSwitchSilently = false
+
+        val state = if (active) {
+            "🟢 Active (every 30s)"
+        } else {
+            "⚪ Stopped"
+        }
+        val notifNote = if (active && !NotificationHelper.hasNotificationPermission(this)) {
+            " • Allow notifications"
+        } else {
+            ""
+        }
+        binding.tvMonitorStatus.text = "$state • Known MACs: ${prefs.getKnownMacs().size}$notifNote"
     }
 
     private fun handleQuickInput() {

@@ -1,23 +1,38 @@
 package com.abidsherani.wifiguard
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 
 object NotificationHelper {
 
     const val CHANNEL_MONITOR_ID = "wifiguard_monitor_channel"
     const val CHANNEL_ALERT_ID = "wifiguard_alert_channel"
+    const val CHANNEL_ALERT_NAME = "New Device Alerts"
     const val MONITOR_NOTIFICATION_ID = 1001
-    private val ALERT_VIBRATION_PATTERN = longArrayOf(0, 250, 120, 250, 120, 400)
+    val ALERT_VIBRATION_PATTERN = longArrayOf(0, 300, 150, 300)
+
+    fun hasNotificationPermission(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
 
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -34,7 +49,7 @@ object NotificationHelper {
 
             val alertChannel = NotificationChannel(
                 CHANNEL_ALERT_ID,
-                context.getString(R.string.notification_channel_alerts),
+                CHANNEL_ALERT_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Alerts when a new unknown MAC address joins your WiFi"
@@ -73,6 +88,12 @@ object NotificationHelper {
 
     fun showNewDeviceAlert(context: Context, device: LanDevice) {
         ensureChannels(context)
+        triggerVibration(context)
+
+        if (!hasNotificationPermission(context)) {
+            return
+        }
+
         val openIntent = Intent(context, DashboardActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -98,9 +119,12 @@ object NotificationHelper {
             .setContentIntent(pendingIntent)
             .build()
 
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(2000 + (device.mac.hashCode() and 0x0FFF), notification)
-        triggerVibration(context)
+        try {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(2000 + (device.mac.hashCode() and 0x0FFF), notification)
+        } catch (_: SecurityException) {
+            // Permission may have been revoked at runtime on Android 13+
+        }
     }
 
     private fun triggerVibration(context: Context) {
